@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Comparador de precios de libros · EA3</title>
+  <title>Comparador de precios de libros | EA3</title>
   <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
 </head>
 <body>
 <header class="cabecera">
   <div class="contenedor">
-    <p class="etiqueta">IU Digital de Antioquia · Programación para Análisis de Datos · Grupo 19</p>
+    <p class="etiqueta">IU Digital de Antioquia | Programación para Análisis de Datos | Grupo 19</p>
     <h1>Comparador de precios de libros</h1>
     <p class="subtitulo">Datos extraídos con BeautifulSoup4, Selenium y Scrapy de BuscaLibre, Panamericana y Librería Nacional.</p>
   </div>
@@ -19,7 +19,7 @@
   <section class="destacado">
     <div>
       <h2>Artículo analizado</h2>
-      <p><strong>La casa de los espíritus</strong> · Isabel Allende · ISBN {{ isbn }}</p>
+      <p><strong>La casa de los espíritus</strong> | Isabel Allende | ISBN {{ isbn }}</p>
       <p class="nota">El ISBN es el código único de 13 dígitos que identifica una edición de un libro (aparece junto al código de barras).</p>
     </div>
     {% if mejor %}
@@ -37,9 +37,9 @@
       {% for e in estadisticas %}
       <article class="tarjeta">
         <h3>{{ e.tienda }}</h3>
-        <p>{{ e.registros }} registros · {{ e.con_precio }} con precio</p>
+        <p>{{ e.registros }} registros | {{ e.con_precio }} con precio</p>
         {% if e.precio_min %}
-        <p class="rango">${{ e.precio_min | miles }} – ${{ e.precio_max | miles }}</p>
+        <p class="rango">${{ e.precio_min | miles }} - ${{ e.precio_max | miles }}</p>
         {% else %}
         <p class="rango sin">Sin precio publicado</p>
         {% endif %}
@@ -104,8 +104,8 @@
 </main>
 
 <footer class="contenedor pie">
-  Versión {{ cfg.app_version }} · entorno {{ cfg.app_env }} ·
-  <a href="/docs">API (Swagger)</a> · <a href="/health">Estado</a>
+  Versión {{ cfg.app_version }} | entorno {{ cfg.app_env }} |
+  <a href="/docs">API (Swagger)</a> | <a href="/health">Estado</a>
 </footer>
 
 <script>
@@ -117,14 +117,14 @@ if (form) {
     const estado = document.getElementById("estado");
     const tabla = document.getElementById("resultados");
     const cuerpo = tabla.querySelector("tbody");
-    estado.textContent = "Consultando las tiendas…";
+    estado.textContent = "Consultando las tiendas...";
     tabla.hidden = true;
     cuerpo.innerHTML = "";
     try {
       const resp = await fetch("/api/buscar?q=" + encodeURIComponent(q));
       const datos = await resp.json();
       if (!resp.ok) throw new Error(datos.detail || resp.statusText);
-      estado.textContent = datos.total + " resultado(s) para «" + datos.criterio + "».";
+      estado.textContent = datos.total + " resultado(s) para "" + datos.criterio + "".";
       for (const r of datos.resultados) {
         const fila = cuerpo.insertRow();
         fila.insertCell().textContent = r["Tienda"];

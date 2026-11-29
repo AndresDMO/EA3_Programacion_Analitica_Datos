@@ -3,10 +3,10 @@
 # Estudiantes: Nolberto Carmen Gómez y Andrés David Mesa (Grupo 19)
 #
 # Flujo general:
-#   lint ─┐
-#         ├─> deploy (solo main) ─> smoke-test
-#   test ─┘
-#   scraping (independiente: ejecuta el scraper completo de EA1/EA2)
+#   1. lint y test se ejecutan al mismo tiempo.
+#   2. Si los dos pasan y la rama es main, sigue deploy.
+#   3. Después de deploy se ejecuta smoke-test.
+#   El job scraping corre aparte y ejecuta el scraper de EA1/EA2.
 #
 # - CI (Integración Continua): cada push o pull request ejecuta el
 #   análisis estático (ruff) y las pruebas automatizadas (pytest).

@@ -14,9 +14,6 @@ services:
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
     # Render consulta esta ruta para saber si el servicio está sano.
     healthCheckPath: /health
-    # El despliegue lo ordena GitHub Actions (Deploy Hook) solo cuando
-    # las pruebas pasan; por eso se desactiva el auto-deploy de Render.
-    autoDeploy: false
     envVars:
       - key: PYTHON_VERSION
         value: 3.14.10
