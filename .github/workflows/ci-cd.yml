@@ -1,0 +1,274 @@
+# =====================================================================
+# Pipeline CI/CD - EA3 Optimización de procesos de desarrollo
+# Estudiantes: Nolberto Carmen Gómez y Andrés David Mesa (Grupo 19)
+#
+# Flujo general:
+#   lint ─┐
+#         ├─> deploy (solo main) ─> smoke-test
+#   test ─┘
+#   scraping (independiente: ejecuta el scraper completo de EA1/EA2)
+#
+# - CI (Integración Continua): cada push o pull request ejecuta el
+#   análisis estático (ruff) y las pruebas automatizadas (pytest).
+# - CD (Entrega/Despliegue Continuo): cuando el código llega a la rama
+#   main y las pruebas pasan, se ordena a Render desplegar la nueva
+#   versión y se verifica que el servicio quedó en línea.
+# =====================================================================
+
+name: CI/CD - Comparador de precios (FastAPI + Render)
+
+# ---------------------------------------------------------------------
+# ¿Cuándo se ejecuta?
+#   push           -> en cualquier rama (main, develop, feature/*)
+#   pull_request   -> cuando se abre/actualiza un PR hacia main o develop
+#   workflow_dispatch -> botón "Run workflow" en la pestaña Actions
+# ---------------------------------------------------------------------
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main", "develop"]
+  workflow_dispatch:
+
+# Si llega un nuevo push a la misma rama, se cancela la ejecución
+# anterior para no gastar minutos de Actions en código obsoleto.
+concurrency:
+  group: ci-cd-${{ github.ref }}
+  cancel-in-progress: true
+
+# Permisos mínimos: el pipeline solo necesita leer el código.
+permissions:
+  contents: read
+
+jobs:
+  # -------------------------------------------------------------------
+  # JOB 1: Análisis estático de código con ruff
+  # Detecta errores de sintaxis, imports sin usar, estilo (PEP 8) y
+  # orden de imports antes de ejecutar cualquier prueba.
+  # -------------------------------------------------------------------
+  lint:
+    name: Lint (ruff)
+    runs-on: ubuntu-latest
+    steps:
+      # Descarga el código del repositorio en la máquina virtual.
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      # Instala Python 3.11 (la misma versión que usa Render) y guarda
+      # en caché las dependencias de pip para acelerar ejecuciones.
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      # ruff tiene la versión fijada en requirements-dev.txt; se
+      # instala solo ese paquete porque el lint no necesita el resto.
+      - name: Instalar ruff
+        run: pip install "$(grep '^ruff==' requirements-dev.txt)"
+
+      # Las reglas están en pyproject.toml ([tool.ruff]).
+      - name: Ejecutar ruff
+        run: ruff check . --output-format=github
+
+  # -------------------------------------------------------------------
+  # JOB 2: Pruebas automatizadas con pytest
+  # Se ejecuta en una matriz de versiones de Python para asegurar
+  # compatibilidad. Las pruebas no usan internet: las respuestas de las
+  # tiendas se simulan con fixtures y monkeypatch.
+  # -------------------------------------------------------------------
+  test:
+    name: Pruebas (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12"]
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      # requirements-dev.txt incluye las dependencias de la app
+      # (requirements.txt) más pytest, pytest-cov, httpx y ruff.
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      # --cov mide qué porcentaje del paquete app/ cubren las pruebas.
+      # --cov-fail-under=80 hace fallar el job si la cobertura baja de 80 %.
+      # --junitxml genera un reporte que GitHub muestra en el resumen.
+      - name: Ejecutar pytest con cobertura
+        run: |
+          pytest --cov=app --cov-report=term-missing --cov-report=xml \
+                 --cov-fail-under=80 --junitxml=reporte-pruebas.xml
+
+      # Publica la tabla de resultados en el resumen de la ejecución.
+      - name: Resumen de pruebas
+        if: always()
+        run: |
+          echo "### Pruebas - Python ${{ matrix.python-version }}" >> "$GITHUB_STEP_SUMMARY"
+          python - <<'EOF' >> "$GITHUB_STEP_SUMMARY"
+          import xml.etree.ElementTree as ET
+          raiz = ET.parse("reporte-pruebas.xml").getroot()
+          s = raiz if raiz.tag == "testsuite" else raiz.find("testsuite")
+          total, fallos, errores = int(s.get("tests")), int(s.get("failures")), int(s.get("errors"))
+          print(f"| Total | Exitosas | Fallidas | Errores |\n|---|---|---|---|")
+          print(f"| {total} | {total - fallos - errores} | {fallos} | {errores} |")
+          EOF
+
+      # Guarda los reportes como artefactos descargables (30 días).
+      - name: Subir reportes de cobertura y pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reportes-python-${{ matrix.python-version }}
+          path: |
+            coverage.xml
+            reporte-pruebas.xml
+          retention-days: 30
+
+  # -------------------------------------------------------------------
+  # JOB 3: Ejecución del scraper completo de EA1/EA2 (Actividad1.py)
+  # Usa BeautifulSoup4, Selenium (Chrome headless) y Scrapy contra los
+  # sitios reales. Como depende de páginas externas que pueden cambiar
+  # o bloquear peticiones, un fallo aquí NO bloquea el despliegue
+  # (continue-on-error), pero queda registrado en la ejecución.
+  # -------------------------------------------------------------------
+  scraping:
+    name: Scraping EA1/EA2 (BS4 + Selenium + Scrapy)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 15
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: requirements-scraping.txt
+
+      # Incluye cloudscraper, selenium y scrapy. Google Chrome ya viene
+      # instalado en ubuntu-latest y Selenium Manager descarga el driver.
+      - name: Instalar dependencias de scraping
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-scraping.txt
+
+      - name: Validar sintaxis del script
+        run: python -m py_compile Actividad1.py
+
+      - name: Ejecutar scraping y generar dataset
+        run: python Actividad1.py
+
+      # Comprueba que el CSV exista y tenga al menos una fila de datos.
+      - name: Verificar dataset generado
+        run: |
+          archivo="Gomez_Nolberto_Analizando_EA1.csv"
+          if [ ! -f "$archivo" ]; then
+            echo "::error::No se generó $archivo"; exit 1
+          fi
+          filas=$(($(wc -l < "$archivo") - 1))
+          echo "Filas extraídas: $filas"
+          echo "### Dataset generado: $filas filas" >> "$GITHUB_STEP_SUMMARY"
+          [ "$filas" -gt 0 ]
+
+      - name: Subir dataset como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: dataset-scraping
+          path: Gomez_Nolberto_Analizando_EA1.csv
+          retention-days: 30
+
+  # -------------------------------------------------------------------
+  # JOB 4: Despliegue continuo en Render
+  # Solo se ejecuta cuando:
+  #   1) el evento es un push (o ejecución manual) sobre la rama main, y
+  #   2) los jobs lint y test terminaron con éxito (needs).
+  # Render expone un "Deploy Hook": una URL secreta que, al recibir un
+  # POST, construye y publica el último commit de la rama conectada.
+  # La URL se guarda como secret RENDER_DEPLOY_HOOK_URL en GitHub.
+  # -------------------------------------------------------------------
+  deploy:
+    name: Desplegar en Render
+    needs: [lint, test]
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    # El environment "production" agrupa secrets/variables del despliegue
+    # y muestra la URL publicada en la página del repositorio.
+    environment: production
+    outputs:
+      desplegado: ${{ steps.hook.outputs.desplegado }}
+    steps:
+      - name: Disparar Deploy Hook de Render
+        id: hook
+        env:
+          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          # Si el secret aún no se ha configurado, se avisa y se omite el
+          # despliegue sin marcar el pipeline como fallido.
+          if [ -z "$RENDER_DEPLOY_HOOK_URL" ]; then
+            echo "::warning::Falta el secret RENDER_DEPLOY_HOOK_URL; se omite el despliegue."
+            echo "desplegado=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          # --fail hace que curl termine con error si Render responde 4xx/5xx.
+          respuesta=$(curl --silent --show-error --fail -X POST "$RENDER_DEPLOY_HOOK_URL")
+          echo "Respuesta de Render: $respuesta"
+          echo "desplegado=true" >> "$GITHUB_OUTPUT"
+          echo "### Despliegue solicitado a Render para el commit \`${GITHUB_SHA::7}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  # -------------------------------------------------------------------
+  # JOB 5: Prueba de humo (smoke test) en producción
+  # Consulta /health del servicio publicado hasta que reporte el mismo
+  # commit que acaba de desplegarse (Render expone RENDER_GIT_COMMIT).
+  # Si en 15 minutos no ocurre, el job falla y avisa al equipo.
+  # -------------------------------------------------------------------
+  smoke-test:
+    name: Verificar servicio en producción
+    needs: deploy
+    if: needs.deploy.outputs.desplegado == 'true' && vars.RENDER_APP_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Esperar a que la nueva versión esté en línea
+        env:
+          APP_URL: ${{ vars.RENDER_APP_URL }}
+        run: |
+          for intento in $(seq 1 30); do
+            # El plan gratuito de Render "duerme" el servicio; la primera
+            # petición puede tardar ~1 minuto, por eso el timeout es amplio.
+            cuerpo=$(curl --silent --max-time 90 "$APP_URL/health" || true)
+            echo "Intento $intento: $cuerpo"
+            # Se compara con los primeros 7 caracteres del SHA del commit.
+            if echo "$cuerpo" | grep -q "\"commit\":\"${GITHUB_SHA::7}"; then
+              echo "Servicio en línea con el commit ${GITHUB_SHA::7}"
+              break
+            fi
+            if [ "$intento" -eq 30 ]; then
+              echo "::error::El servicio no publicó el commit esperado a tiempo"; exit 1
+            fi
+            sleep 30
+          done
+
+      - name: Probar endpoints principales
+        env:
+          APP_URL: ${{ vars.RENDER_APP_URL }}
+        run: |
+          curl --silent --fail "$APP_URL/" > /dev/null && echo "/ responde 200"
+          curl --silent --fail "$APP_URL/api/estadisticas" | head -c 400; echo
+          {
+            echo "### Smoke test superado"
+            echo "- URL: $APP_URL"
+            echo "- Commit: \`${GITHUB_SHA::7}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

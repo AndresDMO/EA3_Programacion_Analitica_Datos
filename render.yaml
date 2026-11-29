@@ -1,0 +1,32 @@
+# Blueprint de Render (Infraestructura como código)
+# Render lee este archivo al crear el servicio con "New > Blueprint".
+# Documentación: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: comparador-precios-libros
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    # Paso de construcción: instala solo las dependencias de ejecución.
+    buildCommand: pip install -r requirements.txt
+    # Paso de arranque: Render asigna el puerto en la variable $PORT.
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    # Render consulta esta ruta para saber si el servicio está sano.
+    healthCheckPath: /health
+    # El despliegue lo ordena GitHub Actions (Deploy Hook) solo cuando
+    # las pruebas pasan; por eso se desactiva el auto-deploy de Render.
+    autoDeploy: false
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: APP_ENV
+        value: production
+      - key: APP_VERSION
+        value: 1.0.0
+      - key: DATASET_PATH
+        value: Gomez_Nolberto_Analizando_EA1.csv
+      - key: ENABLE_LIVE_SCRAPING
+        value: "true"
+      - key: SCRAPER_TIMEOUT
+        value: "10"
