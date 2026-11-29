@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.json
+!tests/fixtures/*.json
+spider_libros.py
+.DS_Store
+~$*.docx
