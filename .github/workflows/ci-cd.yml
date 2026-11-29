@@ -54,12 +54,12 @@ jobs:
       - name: Checkout del código
         uses: actions/checkout@v6
 
-      # Instala Python 3.11 (la misma versión que usa Render) y guarda
+      # Instala Python 3.14 (la misma versión que usa Render) y guarda
       # en caché las dependencias de pip para acelerar ejecuciones.
-      - name: Configurar Python 3.11
+      - name: Configurar Python 3.14
         uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.14"
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
@@ -84,7 +84,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.12", "3.13", "3.14"]
     steps:
       - name: Checkout del código
         uses: actions/checkout@v6
@@ -97,7 +97,7 @@ jobs:
           cache-dependency-path: requirements-dev.txt
 
       # requirements-dev.txt incluye las dependencias de la app
-      # (requirements.txt) más pytest, pytest-cov, httpx y ruff.
+      # (requirements.txt) más pytest, pytest-cov, httpx2 y ruff.
       - name: Instalar dependencias
         run: |
           python -m pip install --upgrade pip
@@ -152,10 +152,10 @@ jobs:
       - name: Checkout del código
         uses: actions/checkout@v6
 
-      - name: Configurar Python 3.11
+      - name: Configurar Python 3.14
         uses: actions/setup-python@v6
         with:
-          python-version: "3.11"
+          python-version: "3.14"
           cache: pip
           cache-dependency-path: requirements-scraping.txt
 

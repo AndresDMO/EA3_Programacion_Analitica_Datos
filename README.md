@@ -1,8 +1,8 @@
 # Comparador de precios de libros · EA3 Optimización de procesos de desarrollo
 
 [![CI/CD](https://github.com/AndresDMO/EA3_Programacion_Analitica_Datos/actions/workflows/ci-cd.yml/badge.svg)](https://github.com/AndresDMO/EA3_Programacion_Analitica_Datos/actions/workflows/ci-cd.yml)
-![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688)
+![Python](https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.165-009688)
 ![Render](https://img.shields.io/badge/deploy-Render-46E3B7)
 
 | | |
@@ -58,7 +58,7 @@ En esta tercera evidencia convertimos ese trabajo en un **servicio web real**:
 flowchart LR
     dev["Desarrollador<br/>rama feature/*"] -->|push / PR| gh["GitHub<br/>repositorio"]
     gh --> lint["Job lint<br/>ruff"]
-    gh --> test["Job test<br/>pytest 3.10 · 3.11 · 3.12"]
+    gh --> test["Job test<br/>pytest 3.12 · 3.13 · 3.14"]
     gh --> scr["Job scraping<br/>Actividad1.py"]
     lint --> dep{"¿rama main<br/>y todo verde?"}
     test --> dep
@@ -101,12 +101,12 @@ flowchart LR
 ├── requirements-dev.txt          # + herramientas de pruebas y lint
 ├── requirements-scraping.txt     # + Selenium, Scrapy y cloudscraper (Actividad1.py)
 ├── pyproject.toml                # Configuración de pytest, ruff y coverage
-└── .python-version               # Python 3.11
+└── .python-version               # Python 3.14
 ```
 
 ## 4. Instalación
 
-Requisitos: **Python 3.10 o superior** y **Git**.
+Requisitos: **Python 3.12 o superior** (recomendado 3.14) y **Git**.
 
 ```bash
 git clone https://github.com/AndresDMO/EA3_Programacion_Analitica_Datos.git
@@ -238,8 +238,8 @@ token del pipeline a solo lectura.
 
 | # | Job | Depende de | Pasos | Si falla… |
 |---|---|---|---|---|
-| 1 | **lint** | – | checkout → Python 3.11 con caché pip → instala ruff → `ruff check .` | Bloquea el despliegue |
-| 2 | **test** (matriz 3.10, 3.11, 3.12) | – | checkout → Python → `pip install -r requirements-dev.txt` → `pytest --cov --cov-fail-under=80 --junitxml` → resumen en la ejecución → sube `coverage.xml` y `reporte-pruebas.xml` como artefactos | Bloquea el despliegue |
+| 1 | **lint** | – | checkout → Python 3.14 con caché pip → instala ruff → `ruff check .` | Bloquea el despliegue |
+| 2 | **test** (matriz 3.12, 3.13, 3.14) | – | checkout → Python → `pip install -r requirements-dev.txt` → `pytest --cov --cov-fail-under=80 --junitxml` → resumen en la ejecución → sube `coverage.xml` y `reporte-pruebas.xml` como artefactos | Bloquea el despliegue |
 | 3 | **scraping** | – | checkout → Python → `pip install -r requirements-scraping.txt` → `py_compile` → `python Actividad1.py` → verifica filas del CSV → sube el CSV como artefacto | Solo avisa (`continue-on-error`), porque depende de sitios externos |
 | 4 | **deploy** | lint, test | Solo en `main`. Hace `POST` al Deploy Hook de Render guardado en el secret `RENDER_DEPLOY_HOOK_URL`. Si el secret no existe muestra una advertencia y no falla | – |
 | 5 | **smoke-test** | deploy | Consulta `RENDER_APP_URL/health` cada 30 s (hasta 15 min) hasta que el campo `commit` coincide con el commit del push; luego prueba `/` y `/api/estadisticas` | Marca la ejecución en rojo |
@@ -279,7 +279,7 @@ token del pipeline a solo lectura.
 
 | Parámetro | Valor | Motivo |
 |---|---|---|
-| Runtime | Python 3.11.9 (`PYTHON_VERSION`) | Igual a la versión probada en CI |
+| Runtime | Python 3.14.10 (`PYTHON_VERSION`) | Igual a la versión probada en CI |
 | Build command | `pip install -r requirements.txt` | Solo dependencias de ejecución (sin Selenium/Scrapy) |
 | Start command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` | Render asigna el puerto en `$PORT` |
 | Health check | `/health` | Render solo publica la versión si responde 200 |
@@ -319,7 +319,7 @@ feature/*         ●───●          ●───●       ← una rama po
 ## 10. Resultados
 
 - Aplicación FastAPI con 5 rutas, interfaz web y documentación Swagger automática.
-- 37 pruebas automatizadas con 99 % de cobertura del paquete `app/`, ejecutadas en Python 3.10, 3.11 y 3.12.
+- 37 pruebas automatizadas con 99 % de cobertura del paquete `app/`, ejecutadas en Python 3.12, 3.13 y 3.14.
 - Pipeline de 5 jobs: lint → pruebas → scraping → despliegue → verificación en producción.
 - Despliegue continuo en Render controlado por GitHub Actions mediante Deploy Hook y variables de entorno.
 - Dataset EA1/EA2: el ISBN 9786287737433 se encontró a **$92.000 COP** en Panamericana y Librería Nacional.

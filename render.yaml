@@ -19,7 +19,7 @@ services:
     autoDeploy: false
     envVars:
       - key: PYTHON_VERSION
-        value: 3.11.9
+        value: 3.14.10
       - key: APP_ENV
         value: production
       - key: APP_VERSION

@@ -1,5 +1,5 @@
 # Dependencias del script completo de EA1/EA2 (Actividad1.py): BS4 + Selenium + Scrapy
 -r requirements.txt
 cloudscraper==1.2.71
-selenium==4.27.1
-scrapy==2.12.0
+selenium==4.54.0
+scrapy==2.20.0
