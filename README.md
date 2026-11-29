@@ -12,7 +12,7 @@
 | **Institución** | IU Digital de Antioquia |
 | **Asignatura** | Programación para Análisis de Datos |
 | **Evidencia** | EA3 – Optimización de procesos de desarrollo |
-| **Aplicación publicada** | `https://<nombre-del-servicio>.onrender.com` *(se completa tras el primer despliegue)* |
+| **Aplicación publicada** | <https://comparador-precios-libros.onrender.com> |
 | **Repositorio EA1/EA2** | [nolbertoCarmenGomez1995/AnalisisDatosNolberto_Andres](https://github.com/nolbertoCarmenGomez1995/AnalisisDatosNolberto_Andres) |
 
 ## Tabla de contenido
@@ -297,8 +297,9 @@ Variables de entorno definidas en `render.yaml`: `APP_ENV=production`, `APP_VERS
 | `RENDER_DEPLOY_HOOK_URL` | Secret | job `deploy` | URL privada del Deploy Hook (nunca se escribe en el código) |
 | `RENDER_APP_URL` | Variable | job `smoke-test` | URL pública del servicio |
 
-> Capturas del despliegue: `docs/capturas/09_render_servicio.png` (panel de Render con el deploy
-> *Live*) y `docs/capturas/10_app_en_produccion.png` (aplicación abierta en la URL pública).
+Aplicación en producción: <https://comparador-precios-libros.onrender.com> · estado: <https://comparador-precios-libros.onrender.com/health>
+
+![Aplicación en producción](docs/capturas/10_app_en_produccion.png)
 
 ## 9. Flujo de trabajo con Git
 
