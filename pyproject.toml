@@ -6,7 +6,7 @@ filterwarnings = ["ignore::DeprecationWarning:starlette.*"]
 [tool.ruff]
 line-length = 110
 target-version = "py312"
-extend-exclude = ["Actividad1.py"]  # script original de EA1/EA2, se conserva sin cambios
+extend-exclude = ["Actividad1.py", "*.ipynb"]  # script original de EA1/EA2 y notebook de entrega
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]

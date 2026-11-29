@@ -93,8 +93,10 @@ flowchart LR
 │   └── templates/index.html
 ├── tests/                        # 37 pruebas (pytest) + fixtures HTML/JSON sin red
 ├── docs/
-│   ├── Informe_EA3_Gomez_Mesa.docx   # Informe de la evidencia (normas APA 7)
+│   ├── Carmen_Nolberto_Mesa_Andres_Actividad_EA3.docx   # Informe (normas APA 7)
+│   ├── Carmen_Nolberto_Mesa_Andres_Actividad_EA3.pdf    # Informe en PDF
 │   └── capturas/                     # Capturas de la app, pruebas, Actions y Render
+├── Carmen_Nolberto_Mesa_Andres_Actividad_EA3.ipynb  # Notebook de entrega (anexo de código ejecutado)
 ├── Actividad1.py                 # Scraper original EA1/EA2 (BS4 + Selenium + Scrapy)
 ├── Gomez_Nolberto_Analizando_EA1.csv  # Dataset generado en EA1/EA2
 ├── render.yaml                   # Blueprint de Render (infraestructura como código)
@@ -331,7 +333,10 @@ feature/*         ●───●          ●───●       ← una rama po
   En la búsqueda en vivo del 29/11/2026 el mismo título apareció a **$64.400 COP** en ambas tiendas,
   lo que muestra el valor de automatizar la consulta.
 
-El informe completo está en [`docs/Informe_EA3_Gomez_Mesa.docx`](docs/Informe_EA3_Gomez_Mesa.docx).
+Entregables (nomenclatura `Apellido_Nombre_Actividad_EA3`):
+
+- Informe: [`docs/Carmen_Nolberto_Mesa_Andres_Actividad_EA3.docx`](docs/Carmen_Nolberto_Mesa_Andres_Actividad_EA3.docx) · [PDF](docs/Carmen_Nolberto_Mesa_Andres_Actividad_EA3.pdf)
+- Jupyter: [`Carmen_Nolberto_Mesa_Andres_Actividad_EA3.ipynb`](Carmen_Nolberto_Mesa_Andres_Actividad_EA3.ipynb) — recorre el dataset, la lógica de la app, las pruebas, el pipeline y la verificación del servicio en Render, con sus resultados ya ejecutados.
 
 ## 11. Referencias
 
