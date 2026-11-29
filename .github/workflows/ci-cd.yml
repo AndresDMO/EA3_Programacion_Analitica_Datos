@@ -52,12 +52,12 @@ jobs:
     steps:
       # Descarga el código del repositorio en la máquina virtual.
       - name: Checkout del código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       # Instala Python 3.11 (la misma versión que usa Render) y guarda
       # en caché las dependencias de pip para acelerar ejecuciones.
       - name: Configurar Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -87,10 +87,10 @@ jobs:
         python-version: ["3.10", "3.11", "3.12"]
     steps:
       - name: Checkout del código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Configurar Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
@@ -128,7 +128,7 @@ jobs:
       # Guarda los reportes como artefactos descargables (30 días).
       - name: Subir reportes de cobertura y pruebas
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: reportes-python-${{ matrix.python-version }}
           path: |
@@ -150,10 +150,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout del código
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Configurar Python 3.11
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.11"
           cache: pip
@@ -185,7 +185,7 @@ jobs:
           [ "$filas" -gt 0 ]
 
       - name: Subir dataset como artefacto
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: dataset-scraping
           path: Gomez_Nolberto_Analizando_EA1.csv
