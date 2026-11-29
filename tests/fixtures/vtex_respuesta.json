@@ -1,0 +1,17 @@
+[
+  {
+    "productTitle": "La casa de los espíritus",
+    "link": "https://www.panamericana.com.co/la-casa-de-los-espiritus-726224/p",
+    "items": [{"sellers": [{"commertialOffer": {"Price": 92000.0}}]}]
+  },
+  {
+    "productTitle": "La casa de los espíritus (bolsillo)",
+    "link": "https://www.panamericana.com.co/la-casa-de-los-espiritus-bolsillo/p",
+    "items": [{"sellers": [{"commertialOffer": {"Price": 0}}]}]
+  },
+  {
+    "productName": "Producto sin vendedores",
+    "link": "https://www.panamericana.com.co/sin-vendedores/p",
+    "items": []
+  }
+]
