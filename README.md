@@ -11,6 +11,7 @@
 | **Grupo** | 19 |
 | **Institución** | IU Digital de Antioquia |
 | **Asignatura** | Programación para Análisis de Datos |
+| **Docente** | Andrés Felipe Palacio Angel |
 | **Evidencia** | EA3 – Optimización de procesos de desarrollo |
 | **Aplicación publicada** | <https://comparador-precios-libros.onrender.com> |
 | **Repositorio EA1/EA2** | [nolbertoCarmenGomez1995/AnalisisDatosNolberto_Andres](https://github.com/nolbertoCarmenGomez1995/AnalisisDatosNolberto_Andres) |
