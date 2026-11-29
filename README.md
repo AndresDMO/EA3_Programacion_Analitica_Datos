@@ -253,8 +253,9 @@ token del pipeline a solo lectura.
    artefactos descargables.
 4. Para lanzarlo a mano: **Run workflow** → elegir rama → **Run workflow**.
 
-> Capturas de la ejecución en GitHub Actions: `docs/capturas/07_actions_pipeline.png` y
-> `docs/capturas/08_actions_resumen.png` (se agregan tras la primera ejecución).
+![Ejecución del pipeline en GitHub Actions](docs/capturas/07_actions_pipeline.png)
+
+![Resumen de la ejecución: pruebas, smoke test y artefactos](docs/capturas/08_actions_resumen.png)
 
 ## 8. Despliegue en Render
 
@@ -299,6 +300,8 @@ Variables de entorno definidas en `render.yaml`: `APP_ENV=production`, `APP_VERS
 | `RENDER_APP_URL` | Variable | job `smoke-test` | URL pública del servicio |
 
 Aplicación en producción: <https://comparador-precios-libros.onrender.com> · estado: <https://comparador-precios-libros.onrender.com/health>
+
+![Servicio en Render](docs/capturas/09_render_servicio.png)
 
 ![Aplicación en producción](docs/capturas/10_app_en_produccion.png)
 
